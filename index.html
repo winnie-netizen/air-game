@@ -1,0 +1,1106 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>空氣小偵探 - 兒童互動探索網頁</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts - Baloo 2 for friendly rounded letters, and Noto Sans TC -->
+  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Noto+Sans+TC:wght@400;700;900&display=swap" rel="stylesheet">
+  
+  <style>
+    body {
+      font-family: 'Noto Sans TC', 'Baloo 2', sans-serif;
+      user-select: none;
+      -webkit-user-select: none;
+      background-color: #F8F9FA;
+      overscroll-behavior: contain;
+    }
+    
+    /* Child-friendly custom animations */
+    @keyframes gentle-bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-10px); }
+    }
+    .animate-gentle-bounce {
+      animation: gentle-bounce 3s ease-in-out infinite;
+    }
+    
+    @keyframes wiggle {
+      0%, 100% { transform: rotate(0deg); }
+      25% { transform: rotate(-8deg); }
+      75% { transform: rotate(8deg); }
+    }
+    .animate-wiggle {
+      animation: wiggle 0.5s ease-in-out;
+    }
+
+    @keyframes pulse-ring {
+      0% { transform: scale(0.95); opacity: 0.8; }
+      50% { transform: scale(1.1); opacity: 0.4; }
+      100% { transform: scale(1.2); opacity: 0; }
+    }
+    .pulse-glow::before {
+      content: '';
+      position: absolute;
+      width: 120%;
+      height: 120%;
+      border-radius: 9999px;
+      background-color: rgba(251, 146, 60, 0.4);
+      animation: pulse-ring 2s infinite;
+      z-index: -1;
+    }
+
+    /* Cloud floating animation for background decoration */
+    @keyframes float-cloud-1 {
+      0% { transform: translateX(-50px); }
+      100% { transform: translateX(105vw); }
+    }
+    .cloud-bg-1 {
+      animation: float-cloud-1 25s linear infinite;
+    }
+
+    @keyframes float-cloud-2 {
+      0% { transform: translateX(105vw); }
+      100% { transform: translateX(-100px); }
+    }
+    .cloud-bg-2 {
+      animation: float-cloud-2 35s linear infinite;
+    }
+
+    /* Star burst animation */
+    @keyframes star-burst {
+      0% { transform: scale(0.3) rotate(0deg); opacity: 0; }
+      50% { opacity: 1; }
+      100% { transform: scale(1.8) rotate(180deg); opacity: 0; }
+    }
+    .star-animation {
+      animation: star-burst 0.8s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+
+    /* Sneeze jump animation */
+    @keyframes sneeze-anim {
+      0% { transform: scale(1); }
+      30% { transform: scale(0.8) translateY(10px); }
+      40% { transform: scale(1.3) translateY(-20px); }
+      60% { transform: scale(0.9) translateY(5px); }
+      100% { transform: scale(1); }
+    }
+    .animate-sneeze {
+      animation: sneeze-anim 0.6s ease-in-out;
+    }
+
+    /* Screen Transition fading */
+    .fade-in {
+      animation: fadeIn 0.5s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col items-center justify-between overflow-x-hidden bg-sky-50 text-slate-700">
+
+  <!-- BACKGROUND DECORATIONS (Floating soft clouds) -->
+  <div class="fixed inset-0 pointer-events-none z-0 overflow-hidden">
+    <svg class="cloud-bg-1 absolute top-[10%] left-0 w-32 h-20 opacity-30 text-white" viewBox="0 0 100 100" fill="currentColor"><path d="M10 50 C10 35, 30 35, 35 40 C40 25, 65 25, 70 35 C85 30, 95 45, 90 55 C95 65, 80 80, 70 75 C60 85, 20 85, 15 75 C5 70, 5 55, 10 50 Z"/></svg>
+    <svg class="cloud-bg-2 absolute top-[40%] right-0 w-48 h-32 opacity-20 text-white" viewBox="0 0 100 100" fill="currentColor"><path d="M10 50 C10 35, 30 35, 35 40 C40 25, 65 25, 70 35 C85 30, 95 45, 90 55 C95 65, 80 80, 70 75 C60 85, 20 85, 15 75 C5 70, 5 55, 10 50 Z"/></svg>
+    <svg class="cloud-bg-1 absolute bottom-[15%] left-[20%] w-40 h-24 opacity-25 text-white" viewBox="0 0 100 100" fill="currentColor"><path d="M10 50 C10 35, 30 35, 35 40 C40 25, 65 25, 70 35 C85 30, 95 45, 90 55 C95 65, 80 80, 70 75 C60 85, 20 85, 15 75 C5 70, 5 55, 10 50 Z"/></svg>
+  </div>
+
+  <!-- MAIN CONTAINER (Aspect ratio locked wrapper for neat layout) -->
+  <main class="relative z-10 w-full max-w-lg min-h-screen flex flex-col justify-between p-4 md:p-6 mx-auto">
+    
+    <!-- TOP NAVIGATION & STARS (Always visible during tasks) -->
+    <header id="game-header" class="w-full flex items-center justify-between py-2 px-4 bg-white/85 backdrop-blur-md rounded-2xl shadow-sm border border-white/40 hidden">
+      <!-- Back / Home Button -->
+      <button onclick="goToHome()" class="w-11 h-11 flex items-center justify-center bg-sky-100 active:scale-90 hover:bg-sky-200 text-sky-600 rounded-full transition-transform duration-150 shadow-sm">
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-6 h-6">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75M8.25 21h8.25" />
+        </svg>
+      </button>
+
+      <!-- Progress Indicators (Cute Step Dots) -->
+      <div class="flex items-center space-x-2">
+        <div id="step-dot-1" class="w-4 h-4 rounded-full bg-slate-200 transition-all duration-300"></div>
+        <div id="step-dot-2" class="w-4 h-4 rounded-full bg-slate-200 transition-all duration-300"></div>
+        <div id="step-dot-3" class="w-4 h-4 rounded-full bg-slate-200 transition-all duration-300"></div>
+      </div>
+
+      <!-- Star Counter Badge -->
+      <div class="flex items-center space-x-1.5 bg-amber-100 border border-amber-200 rounded-full py-1.5 px-4 shadow-inner">
+        <!-- Floating active star animation target -->
+        <div id="star-icon-container" class="relative">
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-amber-500 animate-pulse">
+            <path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" />
+          </svg>
+        </div>
+        <span id="header-star-count" class="text-xl font-black text-amber-700 tracking-wider">0</span>
+      </div>
+    </header>
+
+    <!-- ============================================= -->
+    <!-- SCREEN 1: HOME PAGE (首頁) -->
+    <!-- ============================================= -->
+    <div id="screen-home" class="flex-grow flex flex-col justify-around items-center text-center py-6 fade-in">
+      <div class="space-y-3">
+        <!-- Badge Tag -->
+        <span class="inline-block bg-sky-200/60 border border-sky-300 text-sky-800 text-sm font-extrabold px-4 py-1.5 rounded-full uppercase tracking-wider shadow-sm">
+          🌟 空氣小偵探 任務出發！
+        </span>
+        <!-- Friendly Main Title -->
+        <h1 class="text-4xl md:text-5xl font-black text-sky-600 tracking-wider leading-snug drop-shadow-sm">
+          誰讓空氣變髒了？
+        </h1>
+        <p class="text-lg md:text-xl font-bold text-slate-500 max-w-sm mx-auto">
+          跟著空氣小精靈，一起拯救房間的髒空氣吧！
+        </p>
+      </div>
+
+      <!-- Super Cute SVG Cloud Character (Puffy) -->
+      <div class="relative w-64 h-64 flex items-center justify-center my-4 animate-gentle-bounce">
+        <!-- Floating particles behind Puffy -->
+        <div class="absolute inset-0 bg-gradient-to-tr from-sky-200/50 via-white/0 to-amber-200/30 rounded-full blur-2xl"></div>
+        <svg id="puffy-home-svg" class="w-56 h-56 drop-shadow-lg" viewBox="0 0 100 100">
+          <!-- Cloud body shadow/glow -->
+          <path d="M20 55 C15 55, 10 45, 15 35 C12 20, 30 10, 45 18 C55 8, 78 12, 82 25 C92 25, 95 40, 88 50 C92 60, 82 75, 70 70 C60 80, 35 80, 25 72 C12 72, 12 60, 20 55 Z" fill="#E0F2FE" />
+          <path d="M20 53 C17 53, 12 44, 17 35 C15 22, 31 13, 45 20 C54 11, 75 14, 79 26 C88 26, 91 39, 85 48 C89 57, 80 71, 69 67 C59 76, 36 76, 27 69 C15 69, 15 58, 20 53 Z" fill="#FFFFFF" />
+          
+          <!-- Cute Eyes (Happy/Smiling) -->
+          <g id="eyes">
+            <path d="M 33 42 Q 38 36, 43 42" stroke="#334155" stroke-width="4" stroke-linecap="round" fill="none" />
+            <path d="M 57 42 Q 62 36, 67 42" stroke="#334155" stroke-width="4" stroke-linecap="round" fill="none" />
+          </g>
+
+          <!-- Pink Cheeks -->
+          <circle cx="28" cy="48" r="5" fill="#FDA4AF" />
+          <circle cx="72" cy="48" r="5" fill="#FDA4AF" />
+
+          <!-- Smiley Mouth -->
+          <path d="M 46 48 Q 50 54, 54 48" stroke="#334155" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          
+          <!-- Tiny Cute Floating Detective Hat -->
+          <g transform="translate(25, -2) rotate(-10)">
+            <path d="M 10 25 L 45 25 L 45 20 L 40 20 L 40 10 L 15 10 L 15 20 L 10 20 Z" fill="#F97316" />
+            <rect x="15" y="18" width="25" height="4" fill="#334155" />
+            <circle cx="27" cy="14" r="2.5" fill="#FEF08A" />
+          </g>
+        </svg>
+      </div>
+
+      <!-- Giant Play Button (Minimum height 64px for child accessibility) -->
+      <div class="w-full max-w-xs">
+        <button onclick="startMission()" class="pulse-glow relative w-full h-20 bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white font-black text-2xl md:text-3xl rounded-3xl shadow-lg border-b-8 border-orange-700 transition-all duration-150 flex items-center justify-center space-x-3 hover:brightness-105">
+          <span>開始任務！</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 animate-bounce">
+            <path fill-rule="evenodd" d="M4.5 5.653c0-1.426 1.529-2.33 2.779-1.643l11.54 6.348c1.295.712 1.295 2.573 0 3.285L7.28 19.991c-1.25.687-2.779-.217-2.779-1.643V5.653z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ============================================= -->
+    <!-- SCREEN 2: TASK 1 - FIND POLLUTANTS (任務一：找出污染源) -->
+    <!-- ============================================= -->
+    <div id="screen-task1" class="flex-grow flex flex-col justify-between py-2 fade-in hidden">
+      <!-- Direct Child-Friendly Instruction Header -->
+      <div class="text-center space-y-1 mb-2">
+        <h2 class="text-2xl md:text-3xl font-black text-amber-500">
+          👀 找一找，誰讓空氣變髒了？
+        </h2>
+        <p class="text-sm md:text-base font-bold text-slate-500 flex items-center justify-center space-x-1">
+          <span>找到 </span>
+          <span class="bg-amber-100 text-amber-800 px-2.5 py-0.5 rounded-full text-base font-extrabold" id="pollutant-target-count">4</span>
+          <span> 個冒著黑煙的髒空氣來源！</span>
+        </p>
+      </div>
+
+      <!-- The Interactive Dusty Room Grid (Hazy effect via grayish backdrop) -->
+      <div class="relative w-full aspect-square md:max-h-[380px] bg-slate-300 rounded-3xl overflow-hidden border-4 border-white shadow-md">
+        <!-- Room Grayish-Haze Overlay representing bad air -->
+        <div id="room-haze" class="absolute inset-0 bg-slate-700/40 backdrop-blur-[1px] transition-all duration-1000 pointer-events-none z-10 flex items-center justify-center">
+          <!-- Floating mini bad air dust particles -->
+          <div class="absolute inset-0 overflow-hidden opacity-60">
+            <div class="absolute top-[20%] left-[10%] w-8 h-8 rounded-full bg-slate-500/30 blur-sm animate-pulse"></div>
+            <div class="absolute top-[40%] right-[15%] w-12 h-12 rounded-full bg-slate-500/30 blur-sm animate-pulse"></div>
+            <div class="absolute bottom-[25%] left-[30%] w-10 h-10 rounded-full bg-slate-500/30 blur-sm animate-pulse"></div>
+          </div>
+        </div>
+
+        <!-- Room Scene Elements (Bed, Shelf, Table drawn with premium CSS & SVGs) -->
+        <div class="absolute inset-0 bg-amber-50/90 z-0">
+          <!-- Window background with blue sky hidden under gray air -->
+          <div class="absolute top-6 left-1/2 -translate-x-1/2 w-32 h-20 bg-sky-200 border-4 border-amber-800 rounded-t-full flex items-center justify-center">
+            <div class="w-full h-1 bg-amber-800"></div>
+          </div>
+          <!-- Wooden floor line -->
+          <div class="absolute bottom-0 w-full h-20 bg-amber-200/60 border-t-4 border-amber-300"></div>
+          <!-- Cute Bed with pillow -->
+          <div class="absolute bottom-12 left-2 w-28 h-14 bg-emerald-400 rounded-t-xl border-t-4 border-emerald-300">
+            <div class="absolute top-1 left-2 w-8 h-4 bg-white rounded-md"></div>
+          </div>
+          <!-- Bookshelf with green plant -->
+          <div class="absolute bottom-12 right-2 w-16 h-36 bg-amber-700/80 rounded-t-md flex flex-col justify-around p-2">
+            <div class="h-2 w-full bg-amber-600 rounded"></div>
+            <div class="h-2 w-full bg-amber-600 rounded"></div>
+          </div>
+        </div>
+
+        <!-- ==================== INTERACTIVE ITEMS ==================== -->
+        <!-- 1. POLLUTANT: Dusty Plush Toy / Dust Bunny (灰塵娃娃) -->
+        <div onclick="tapPollutant(this, 'dust')" id="pollutant-dust" class="absolute bottom-16 left-32 w-16 h-16 z-20 cursor-pointer group active:scale-95 transition-transform">
+          <!-- Tiny floating soot particles -->
+          <div class="soot-cloud absolute -top-4 left-2 w-10 h-8 text-slate-500/80 animate-bounce">
+            <svg viewBox="0 0 100 100" fill="currentColor"><path d="M10 50 C10 35, 30 35, 35 40 C40 25, 65 25, 70 35 C85 30, 95 45, 90 55 Z"/></svg>
+          </div>
+          <!-- Dust Bunny Sprite -->
+          <svg class="w-full h-full drop-shadow" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="32" fill="#64748B" class="group-hover:fill-slate-600" />
+            <!-- Spiky dust hairs -->
+            <path d="M50 10 L50 20 M20 30 L28 35 M10 50 L20 50 M20 70 L28 65 M50 90 L50 80 M80 70 L72 65 M90 50 L80 50 M80 30 L72 35" stroke="#475569" stroke-width="6" stroke-linecap="round"/>
+            <circle cx="38" cy="45" r="5" fill="#EF4444" />
+            <circle cx="62" cy="45" r="5" fill="#EF4444" />
+            <path d="M 42 58 Q 50 50, 58 58" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" fill="none"/>
+          </svg>
+        </div>
+
+        <!-- 2. POLLUTANT: Cigarette/Ashtray (燃燒的香菸) -->
+        <div onclick="tapPollutant(this, 'smoke')" id="pollutant-smoke" class="absolute bottom-24 right-16 w-14 h-14 z-20 cursor-pointer group active:scale-95 transition-transform">
+          <div class="soot-cloud absolute -top-6 left-1 w-10 h-8 text-slate-500/80 animate-pulse">
+            <svg viewBox="0 0 100 100" fill="currentColor"><path d="M10 50 C10 35, 30 35, 35 40 C40 25, 65 25, 70 35 C85 30, 95 45, 90 55 Z"/></svg>
+          </div>
+          <!-- Ashtray with smoking cigarette SVG -->
+          <svg class="w-full h-full drop-shadow" viewBox="0 0 100 100">
+            <ellipse cx="50" cy="65" rx="35" ry="15" fill="#CBD5E1" stroke="#94A3B8" stroke-width="4"/>
+            <!-- Cigarette -->
+            <rect x="35" y="45" width="35" height="10" transform="rotate(-15 50 50)" fill="#FFFFFF" stroke="#E2E8F0" stroke-width="1" />
+            <rect x="62" y="47" width="8" height="10" transform="rotate(-15 50 50)" fill="#F97316" />
+            <!-- Glowing Red tip -->
+            <ellipse cx="34" cy="56" rx="3" ry="5" transform="rotate(-15 50 50)" fill="#EF4444" class="animate-pulse" />
+          </svg>
+        </div>
+
+        <!-- 3. POLLUTANT: Moldy Wall Corner (發霉牆角) -->
+        <div onclick="tapPollutant(this, 'mold')" id="pollutant-mold" class="absolute top-10 left-4 w-16 h-16 z-20 cursor-pointer group active:scale-95 transition-transform">
+          <div class="soot-cloud absolute top-6 left-10 w-10 h-8 text-slate-500/80 animate-bounce">
+            <svg viewBox="0 0 100 100" fill="currentColor"><path d="M10 50 C10 35, 30 35, 35 40 C40 25, 65 25, 70 35 C85 30, 95 45, 90 55 Z"/></svg>
+          </div>
+          <!-- Spore spot SVG -->
+          <svg class="w-full h-full drop-shadow" viewBox="0 0 100 100">
+            <path d="M20 20 Q10 40 20 60 Q30 70 50 60 Q70 65 80 50 Q75 30 50 20 Z" fill="#3F4E4F" opacity="0.85"/>
+            <!-- Spore dots -->
+            <circle cx="30" cy="35" r="4" fill="#1C2424" />
+            <circle cx="50" cy="45" r="5" fill="#1C2424" />
+            <circle cx="40" cy="52" r="3" fill="#1C2424" />
+            <circle cx="60" cy="32" r="4.5" fill="#1C2424" />
+            <!-- Mad eyes on mold -->
+            <path d="M 43 40 L 48 42 M 57 40 L 52 42" stroke="#EF4444" stroke-width="3" stroke-linecap="round" />
+          </svg>
+        </div>
+
+        <!-- 4. POLLUTANT: Bad Kitchen/Oil Smoke (油煙) -->
+        <div onclick="tapPollutant(this, 'oil')" id="pollutant-oil" class="absolute top-8 right-6 w-16 h-16 z-20 cursor-pointer group active:scale-95 transition-transform">
+          <div class="soot-cloud absolute -top-4 -left-4 w-12 h-10 text-slate-500/80 animate-bounce">
+            <svg viewBox="0 0 100 100" fill="currentColor"><path d="M10 50 C10 35, 30 35, 35 40 C40 25, 65 25, 70 35 C85 30, 95 45, 90 55 Z"/></svg>
+          </div>
+          <!-- Frying pan with bad oil SVG -->
+          <svg class="w-full h-full drop-shadow" viewBox="0 0 100 100">
+            <ellipse cx="50" cy="65" rx="25" ry="12" fill="#1E293B" />
+            <path d="M 25 65 L 5 75" stroke="#1E293B" stroke-width="6" stroke-linecap="round" />
+            <!-- Burnt food smoke waves -->
+            <path d="M 40 45 Q 45 30, 42 15 M 55 45 Q 50 30, 52 15" stroke="#475569" stroke-width="4" stroke-linecap="round" fill="none" class="animate-pulse" />
+          </svg>
+        </div>
+
+        <!-- ==================== SAFE / CORRECT ROOM ITEMS (Distractors) ==================== -->
+        <!-- Cute Desk Plant -->
+        <div onclick="tapSafeItem(this)" class="absolute bottom-28 right-4 w-12 h-12 z-15 cursor-pointer active:scale-90 transition-transform">
+          <svg class="w-full h-full" viewBox="0 0 100 100">
+            <rect x="35" y="60" width="30" height="30" rx="5" fill="#D97706" />
+            <path d="M50 20 Q40 40 50 60 Q60 40 50 20" fill="#22C55E" />
+            <path d="M50 15 Q30 35 50 60" fill="#4ADE80" />
+            <path d="M50 15 Q70 35 50 60" fill="#16A34A" />
+          </svg>
+        </div>
+        <!-- Teddy Bear on Bed -->
+        <div onclick="tapSafeItem(this)" class="absolute bottom-16 left-6 w-12 h-12 z-15 cursor-pointer active:scale-90 transition-transform">
+          <svg class="w-full h-full" viewBox="0 0 100 100">
+            <circle cx="50" cy="55" r="22" fill="#B45309" />
+            <circle cx="50" cy="30" r="16" fill="#B45309" />
+            <!-- Ears -->
+            <circle cx="38" cy="18" r="7" fill="#B45309" />
+            <circle cx="62" cy="18" r="7" fill="#B45309" />
+            <!-- Eyes -->
+            <circle cx="44" cy="28" r="2.5" fill="#000" />
+            <circle cx="56" cy="28" r="2.5" fill="#000" />
+            <!-- Snout -->
+            <circle cx="50" cy="34" r="5" fill="#FDE047" />
+          </svg>
+        </div>
+      </div>
+
+      <!-- Dialogue/Prompt Box from Air Sprite -->
+      <div class="relative bg-white/95 border-2 border-sky-300 rounded-3xl p-4 flex items-center space-x-3 shadow-md mx-2">
+        <div class="w-16 h-16 flex-shrink-0">
+          <!-- Dynamic Sprite with magnifying glass -->
+          <svg id="puffy-task1-svg" class="w-full h-full" viewBox="0 0 100 100">
+            <path d="M20 55 C15 55, 10 45, 15 35 C12 20, 30 10, 45 18 C55 8, 78 12, 82 25 C92 25, 95 40, 88 50 C92 60, 82 75, 70 70 Z" fill="#E0F2FE" />
+            <path d="M20 53 C17 53, 12 44, 17 35 C15 22, 31 13, 45 20 C54 11, 75 14, 79 26 C88 26, 91 39, 85 48 C89 57, 80 71, 69 67 Z" fill="#FFFFFF" />
+            <!-- Left eye normal, right eye wink -->
+            <circle cx="38" cy="42" r="4.5" fill="#334155" />
+            <path d="M 57 42 Q 62 38, 67 42" stroke="#334155" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <!-- Mouth O shape -->
+            <circle cx="50" cy="50" r="4.5" fill="#334155" />
+          </svg>
+        </div>
+        <!-- Interactive feedback bubble text -->
+        <div class="flex-grow">
+          <p id="task1-bubble-text" class="text-base md:text-lg font-black text-slate-700 leading-relaxed">
+            房間霧濛濛的！快幫我找出藏在各處的髒空氣源頭吧！
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Button Container for flow (Hidden until done) -->
+      <div id="task1-complete-btn" class="w-full px-2 hidden">
+        <button onclick="goToTask2()" class="w-full h-16 bg-gradient-to-r from-emerald-500 to-teal-500 active:scale-95 text-white font-extrabold text-xl rounded-2xl shadow-md flex items-center justify-center space-x-2 border-b-4 border-emerald-700 transition-transform">
+          <span>太棒了！進入下一關</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-6 h-6 animate-pulse">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M13.5 4.5L21 12m0 0l-7.5 7.5M21 12H3" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ============================================= -->
+    <!-- SCREEN 3: TASK 2 - REPAIR/CLEAN UP (任務二：讓房間變乾淨) -->
+    <!-- ============================================= -->
+    <div id="screen-task2" class="flex-grow flex flex-col justify-between py-2 fade-in hidden">
+      <!-- Instruction -->
+      <div class="text-center space-y-1 mb-2">
+        <h2 class="text-2xl md:text-3xl font-black text-emerald-500">
+          🧹 選擇好方法，幫房間大變身！
+        </h2>
+        <p class="text-sm md:text-base font-bold text-slate-500">
+          點選正確的空氣大幫手，讓髒泡泡都消失！
+        </p>
+      </div>
+
+      <!-- Mini visual room feedback representing progress of purification -->
+      <div class="relative w-full h-32 md:h-36 bg-sky-100 border-4 border-white rounded-3xl overflow-hidden shadow-inner flex items-center justify-around px-4">
+        <!-- Sun glowing in the background -->
+        <div class="absolute top-2 left-6 w-12 h-12 bg-amber-400 rounded-full blur-sm opacity-80"></div>
+        
+        <!-- Interactive Cloud sprite (changes based on cleaning actions selected) -->
+        <div class="relative w-20 h-20 animate-gentle-bounce flex-shrink-0 z-10">
+          <svg id="puffy-purify-svg" class="w-full h-full" viewBox="0 0 100 100">
+            <path d="M20 55 C15 55, 10 45, 15 35 C12 20, 30 10, 45 18 C55 8, 78 12, 82 25 Z" fill="#FFFFFF" class="transition-colors duration-500" id="puffy-purify-body" />
+            <!-- Happy Face -->
+            <path d="M 28 42 Q 33 37, 38 42" stroke="#334155" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path d="M 62 42 Q 67 37, 72 42" stroke="#334155" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path d="M 45 52 Q 50 58, 55 52" stroke="#334155" stroke-width="4" stroke-linecap="round" fill="none" />
+          </g>
+          </svg>
+        </div>
+
+        <!-- Bad Air Bubbles inside the chamber (fade out as player chooses correctly) -->
+        <div id="purification-chamber" class="flex space-x-2 relative z-10">
+          <!-- Bubble 1 -->
+          <div id="bad-bubble-1" class="w-12 h-12 bg-slate-400/80 border-2 border-slate-500 rounded-full flex items-center justify-center animate-bounce text-lg">💨</div>
+          <!-- Bubble 2 -->
+          <div id="bad-bubble-2" class="w-12 h-12 bg-slate-400/80 border-2 border-slate-500 rounded-full flex items-center justify-center animate-bounce text-lg [animation-delay:0.2s]">🌫️</div>
+          <!-- Bubble 3 -->
+          <div id="bad-bubble-3" class="w-12 h-12 bg-slate-400/80 border-2 border-slate-500 rounded-full flex items-center justify-center animate-bounce text-lg [animation-delay:0.4s]">🪰</div>
+        </div>
+
+        <!-- Room Brightness Layer -->
+        <div id="clean-overlay" class="absolute inset-0 bg-slate-900/40 pointer-events-none transition-all duration-700"></div>
+      </div>
+
+      <!-- Action Choice Cards (3 correct, 1 trap distractor) -->
+      <div class="grid grid-cols-2 gap-3 my-2">
+        <!-- CARD 1: Open Window (開窗通風 - CORRECT) -->
+        <button onclick="chooseAction(this, true, 'window')" class="choice-card h-32 md:h-36 bg-white active:scale-95 border-4 border-transparent hover:border-emerald-300 rounded-2xl shadow p-2 flex flex-col items-center justify-center text-center space-y-1 transition-all">
+          <div class="w-14 h-14 text-sky-500">
+            <svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="3" y="3" width="18" height="18" rx="2" />
+              <line x1="9" y1="3" x2="9" y2="21" />
+              <line x1="15" y1="3" x2="15" y2="21" />
+              <line x1="3" y1="9" x2="21" y2="9" />
+              <line x1="3" y1="15" x2="21" y2="15" />
+            </svg>
+          </div>
+          <span class="text-base font-extrabold text-slate-700">開窗通風</span>
+        </button>
+
+        <!-- CARD 2: Air Purifier (空氣清淨機 - CORRECT) -->
+        <button onclick="chooseAction(this, true, 'purifier')" class="choice-card h-32 md:h-36 bg-white active:scale-95 border-4 border-transparent hover:border-emerald-300 rounded-2xl shadow p-2 flex flex-col items-center justify-center text-center space-y-1 transition-all">
+          <div class="w-14 h-14 text-emerald-500">
+            <svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="5" y="2" width="14" height="20" rx="3" />
+              <circle cx="12" cy="12" r="4" class="animate-spin [animation-duration:6s]"/>
+              <line x1="8" y1="6" x2="16" y2="6" stroke-width="3" />
+              <line x1="8" y1="18" x2="16" y2="18" stroke-width="3" />
+            </svg>
+          </div>
+          <span class="text-base font-extrabold text-slate-700">打開清淨機</span>
+        </button>
+
+        <!-- CARD 3: Green Plants (擺放盆栽 - CORRECT) -->
+        <button onclick="chooseAction(this, true, 'plant')" class="choice-card h-32 md:h-36 bg-white active:scale-95 border-4 border-transparent hover:border-emerald-300 rounded-2xl shadow p-2 flex flex-col items-center justify-center text-center space-y-1 transition-all">
+          <div class="w-14 h-14 text-lime-500">
+            <svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 2a15 15 0 0 0-9 9c0 4 3 6 3 6s3-1 6-5c3 4 6 5 6 5s3-2 3-6a15 15 0 0 0-9-9z"/>
+              <path d="M12 22v-6"/>
+            </svg>
+          </div>
+          <span class="text-base font-extrabold text-slate-700">多擺綠色植物</span>
+        </button>
+
+        <!-- CARD 4: Heavy Perfume (狂噴香水 - INCORRECT/TRAP) -->
+        <button onclick="chooseAction(this, false, 'perfume')" class="choice-card h-32 md:h-36 bg-white active:scale-95 border-4 border-transparent hover:border-red-300 rounded-2xl shadow p-2 flex flex-col items-center justify-center text-center space-y-1 transition-all">
+          <div class="w-14 h-14 text-purple-400">
+            <svg class="w-full h-full" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 22a7 7 0 0 0 7-7c0-4.3-7-11-7-11S5 10.7 5 15a7 7 0 0 0 7 7z" />
+              <path d="M12 2v4M10 4h4" />
+            </svg>
+          </div>
+          <span class="text-base font-extrabold text-slate-700">狂噴香水遮臭</span>
+        </button>
+      </div>
+
+      <!-- Dialogue/Prompt Box from Air Sprite -->
+      <div class="relative bg-white/95 border-2 border-sky-300 rounded-3xl p-4 flex items-center space-x-3 shadow-md mx-2">
+        <div class="w-16 h-16 flex-shrink-0">
+          <svg id="puffy-bubble-svg" class="w-full h-full" viewBox="0 0 100 100">
+            <path d="M20 55 C15 55, 10 45, 15 35 C12 20, 30 10, 45 18 C55 8, 78 12, 82 25 C92 25, 95 40, 88 50 C92 60, 82 75, 70 70 Z" fill="#E0F2FE" />
+            <path d="M20 53 C17 53, 12 44, 17 35 C15 22, 31 13, 45 20 C54 11, 75 14, 79 26 C88 26, 91 39, 85 48 C89 57, 80 71, 69 67 Z" fill="#FFFFFF" />
+            <!-- Eyes open -->
+            <circle cx="38" cy="42" r="4.5" fill="#334155" />
+            <circle cx="62" cy="42" r="4.5" fill="#334155" />
+            <!-- Normal cute smile -->
+            <path d="M 46 50 Q 50 55, 54 50" stroke="#334155" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <p id="task2-bubble-text" class="text-base md:text-lg font-black text-slate-700 leading-relaxed">
+            我們把髒源頭抓出來了，接下來要用什麼方法讓房間徹底變乾淨呢？
+          </p>
+        </div>
+      </div>
+
+      <!-- Action Button (Hidden until task 2 completes) -->
+      <div id="task2-complete-btn" class="w-full px-2 hidden">
+        <button onclick="goToTask3()" class="w-full h-16 bg-gradient-to-r from-orange-500 to-amber-500 active:scale-95 text-white font-extrabold text-xl rounded-2xl shadow-md flex items-center justify-center space-x-2 border-b-4 border-orange-700 transition-all">
+          <span>最後一步！啟動超能力</span>
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3" stroke="currentColor" class="w-6 h-6 animate-bounce">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15 15l-6 6m0 0l-6-6m6 6V9a9 9 0 1118 0v6" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+
+    <!-- ============================================= -->
+    <!-- SCREEN 4: TASK 3 - FINAL ACT / CHARGE UP (任務三：發射淨化能量) -->
+    <!-- ============================================= -->
+    <div id="screen-task3" class="flex-grow flex flex-col justify-between py-2 fade-in hidden">
+      <div class="text-center space-y-1">
+        <h2 class="text-2xl md:text-3xl font-black text-indigo-500">
+          ⚡ 幫空氣清淨機「集氣」！
+        </h2>
+        <p class="text-sm md:text-base font-bold text-slate-500">
+          瘋狂點擊大按鈕，把所有髒空氣一網打盡！
+        </p>
+      </div>
+
+      <!-- Purification progress gauge bar with cloud -->
+      <div class="w-full px-6 flex flex-col items-center my-4 space-y-4">
+        <!-- Large Magical Purifier SVG -->
+        <div class="relative w-44 h-44 flex items-center justify-center">
+          <div id="purifier-pulse-glow" class="absolute inset-0 bg-indigo-400/20 rounded-full scale-75 opacity-0 transition-all duration-300"></div>
+          
+          <svg id="magic-purifier" class="w-36 h-36 drop-shadow-lg z-10" viewBox="0 0 100 100">
+            <!-- Machine base -->
+            <rect x="30" y="25" width="40" height="65" rx="10" fill="#F1F5F9" stroke="#CBD5E1" stroke-width="4" />
+            <!-- Air vent details -->
+            <line x1="38" y1="40" x2="62" y2="40" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" />
+            <line x1="38" y1="50" x2="62" y2="50" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" />
+            <line x1="38" y1="60" x2="62" y2="60" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" />
+            <line x1="38" y1="70" x2="62" y2="70" stroke="#94A3B8" stroke-width="4" stroke-linecap="round" />
+            
+            <!-- Magic energy gem that lights up -->
+            <circle id="purifier-gem" cx="50" cy="80" r="6" fill="#64748B" class="transition-colors duration-200" />
+            
+            <!-- Propeller that rotates based on charge -->
+            <g id="propeller-fan" transform="translate(50, 40) scale(0.6)">
+              <circle cx="0" cy="0" r="12" fill="#3B82F6" />
+              <path d="M-5 -25 L5 -25 L10 0 L-10 0 Z" fill="#60A5FA" />
+              <path d="M-5 25 L5 25 L10 0 L-10 0 Z" fill="#60A5FA" />
+              <path d="M-25 -5 L-25 5 L0 10 L0 -10 Z" fill="#60A5FA" />
+              <path d="M25 -5 L25 5 L0 10 L0 -10 Z" fill="#60A5FA" />
+            </g>
+          </svg>
+        </div>
+
+        <!-- Custom high-visibility progress bar -->
+        <div class="w-full bg-slate-200 rounded-full h-8 p-1 shadow-inner relative overflow-hidden border border-slate-300">
+          <div id="purify-fill-bar" class="bg-gradient-to-r from-sky-400 to-indigo-500 h-full rounded-full transition-all duration-150" style="width: 10%;"></div>
+          <!-- Centered text info for parents, icons for kids -->
+          <div class="absolute inset-0 flex items-center justify-between px-4">
+            <span class="text-xs font-black text-slate-800 tracking-widest uppercase">POWER 集氣中!</span>
+            <span id="charge-percent-text" class="text-sm font-black text-slate-800">10%</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Giant Interactive Button (Minimum height 64px, tapping triggers charge) -->
+      <div class="w-full px-4 flex justify-center mb-2">
+        <button onclick="chargePurifier()" id="charge-btn" class="w-full max-w-sm h-20 bg-gradient-to-r from-indigo-500 to-purple-600 active:scale-95 text-white font-black text-2xl rounded-3xl shadow-lg border-b-8 border-indigo-800 flex items-center justify-center space-x-3 transition-transform">
+          <span>⚡ 點這裡！用力集氣</span>
+          <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-8 h-8 animate-bounce">
+            <path fill-rule="evenodd" d="M14.615 1.595a.75.75 0 01.359.852L12.972 9.75h4.778a.75.75 0 01.58 1.22l-8 10a.75.75 0 01-1.22-.872l2.12-7.848H6.5a.75.75 0 01-.58-1.22l8-10a.75.75 0 01.695-.235z" clip-rule="evenodd" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Character response box -->
+      <div class="relative bg-white/95 border-2 border-sky-300 rounded-3xl p-4 flex items-center space-x-3 shadow-md mx-2">
+        <div class="w-16 h-16 flex-shrink-0">
+          <svg id="puffy-task3-svg" class="w-full h-full" viewBox="0 0 100 100">
+            <path d="M20 55 C15 55, 10 45, 15 35 C12 20, 30 10, 45 18 C55 8, 78 12, 82 25 C92 25, 95 40, 88 50 C92 60, 82 75, 70 70 Z" fill="#E0F2FE" />
+            <path d="M20 53 C17 53, 12 44, 17 35 C15 22, 31 13, 45 20 C54 11, 75 14, 79 26 C88 26, 91 39, 85 48 C89 57, 80 71, 69 67 Z" fill="#FFFFFF" />
+            <!-- Excitement Eyes -->
+            <path d="M 33 42 L 43 42 M 38 37 L 38 47 M 57 42 L 67 42 M 62 37 L 62 47" stroke="#334155" stroke-width="4" stroke-linecap="round" />
+            <!-- Happy Mouth -->
+            <path d="M 42 54 C 42 62, 58 62, 58 54" fill="#EF4444" stroke="#334155" stroke-width="3" />
+          </svg>
+        </div>
+        <div class="flex-grow">
+          <p id="task3-bubble-text" class="text-base md:text-lg font-black text-slate-700 leading-relaxed">
+            快點！用你的魔力小手指幫清淨機充飽能量！
+          </p>
+        </div>
+      </div>
+    </div>
+
+
+    <!-- ============================================= -->
+    <!-- SCREEN 5: RESULTS PAGE (結果頁) -->
+    <!-- ============================================= -->
+    <div id="screen-result" class="flex-grow flex flex-col justify-around items-center text-center py-4 fade-in hidden">
+      <!-- Confetti Cannon / Success Sparkles Animation Holder -->
+      <div class="relative w-full flex flex-col items-center">
+        <span class="inline-block bg-emerald-100 border border-emerald-300 text-emerald-800 text-sm font-extrabold px-4 py-1 rounded-full uppercase tracking-widest shadow-sm mb-2">
+          🎉 任務圓滿達成！
+        </span>
+        <h1 class="text-3xl md:text-4xl font-black text-emerald-600 leading-normal">
+          恭喜你！空氣小英雄！
+        </h1>
+        <p class="text-base font-bold text-slate-500">
+          你成功消滅了所有的髒空氣，太棒了！
+        </p>
+      </div>
+
+      <!-- Glowing Hero Badge & Star Reward Display -->
+      <div class="relative w-72 h-72 flex flex-col items-center justify-center">
+        <!-- Floating Light Rays Behind Badge -->
+        <div class="absolute inset-0 bg-gradient-to-b from-amber-200/50 via-teal-100/30 to-sky-100/40 rounded-full blur-2xl animate-pulse"></div>
+        
+        <!-- Big Premium Hero Badge SVG -->
+        <div class="relative z-10 w-48 h-48 drop-shadow-xl animate-gentle-bounce">
+          <svg class="w-full h-full" viewBox="0 0 100 100">
+            <!-- Badge outer wings -->
+            <path d="M10 50 Q 25 30 50 35 Q 75 30 90 50 Q 75 70 50 65 Q 25 70 10 50 Z" fill="#FBBF24" />
+            <!-- Inner Shield -->
+            <polygon points="50,15 80,35 80,75 50,95 20,75 20,35" fill="#38BDF8" stroke="#FFFFFF" stroke-width="4" />
+            <!-- Gold border -->
+            <polygon points="50,20 75,37 75,72 50,90 25,72 25,37" fill="none" stroke="#F59E0B" stroke-width="4" />
+            
+            <!-- Central Golden Star -->
+            <path d="M50 30 L55 45 L70 45 L58 55 L63 70 L50 60 L37 70 L42 55 L30 45 L45 45 Z" fill="#FBBF24" stroke="#D97706" stroke-width="2" />
+            
+            <!-- Badge Ribbon Details -->
+            <path d="M35 85 L25 100 L45 95 Z" fill="#EF4444" />
+            <path d="M65 85 L75 100 L55 95 Z" fill="#EF4444" />
+          </svg>
+        </div>
+
+        <!-- Collected Stars Visual Indicator -->
+        <div class="mt-4 bg-white/90 border-2 border-amber-300 rounded-full px-6 py-2 shadow-md flex items-center space-x-2 relative z-10">
+          <span class="text-lg font-bold text-amber-800">獲得評價：</span>
+          <div class="flex items-center space-x-0.5">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-amber-400"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-amber-400"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" class="w-6 h-6 text-amber-400"><path fill-rule="evenodd" d="M10.788 3.21c.448-1.077 1.976-1.077 2.424 0l2.082 5.007 5.404.433c1.164.093 1.636 1.545.749 2.305l-4.117 3.527 1.257 5.273c.271 1.136-.964 2.033-1.96 1.425L12 18.354 7.373 21.18c-.996.608-2.231-.29-1.96-1.425l1.257-5.273-4.117-3.527c-.887-.76-.415-2.212.749-2.305l5.404-.433 2.082-5.006z" clip-rule="evenodd" /></svg>
+          </div>
+          <span class="text-lg font-black text-amber-600 font-mono" id="result-star-count">3</span>
+        </div>
+      </div>
+
+      <!-- Action Area for child and Parents -->
+      <div class="w-full space-y-4 px-2">
+        <!-- Play Again Button (Min height 64px) -->
+        <button onclick="restartGame()" class="w-full h-16 bg-gradient-to-r from-sky-400 to-sky-500 active:scale-95 text-white font-extrabold text-xl rounded-2xl shadow-md border-b-4 border-sky-600 transition-all flex items-center justify-center space-x-2">
+          <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="3.5" stroke="currentColor" class="w-6 h-6">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+          <span>再玩一次</span>
+        </button>
+
+        <!-- Dynamic Expandable Parents section (家長充電站 - Brand and expert tips) -->
+        <div class="bg-white rounded-2xl border border-slate-200 overflow-hidden shadow-sm">
+          <button onclick="toggleParentsSection()" class="w-full px-4 py-3 bg-slate-50 border-b border-slate-100 flex items-center justify-between font-bold text-slate-700 active:bg-slate-100">
+            <span class="flex items-center space-x-2">
+              <span>👨‍👩‍👧‍👦 給爸媽的空氣衛教卡</span>
+            </span>
+            <svg id="chevron-icon" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2.5" stroke="currentColor" class="w-5 h-5 transition-transform duration-300">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.5 8.25l-7.5 7.5-7.5-7.5" />
+            </svg>
+          </button>
+          
+          <div id="parents-content" class="hidden p-4 text-left text-sm text-slate-600 space-y-3 bg-white">
+            <p class="font-semibold text-slate-800 border-l-4 border-sky-400 pl-2 leading-relaxed">
+              好空氣，是孩子健康成長最重要的隱形守護者。
+            </p>
+            <p class="leading-relaxed">
+              剛才孩子已經順利辨識出房間裡的污染源（炒菜油煙、燃燒香菸、角落發霉孢子、積灰塵的絨毛娃娃）以及改善方法囉！
+            </p>
+            <div class="bg-sky-50 p-3 rounded-xl border border-sky-100 space-y-2">
+              <span class="font-bold text-sky-800">💡 專家小叮嚀：</span>
+              <ul class="list-disc list-inside space-y-1 text-xs text-sky-900 leading-normal">
+                <li>廚房烹飪務必開啟排煙系統並關上廚房門，避免 PM2.5 飄進臥室。</li>
+                <li>玩偶與寢具應每 1-2 週定期高溫清洗、烘乾，杜絕塵蟎與微塵。</li>
+                <li>每日建議選擇空品良好的時段開窗對流至少 30 分鐘，維持室內含氧量。</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================= -->
+    <!-- GLOBAL TOAST POPUP (孩子專用的超大視覺提示框) -->
+    <!-- ============================================= -->
+    <div id="toast-overlay" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
+      <div id="toast-box" class="w-full max-w-sm bg-white rounded-3xl p-6 text-center border-4 border-sky-400 shadow-2xl flex flex-col items-center space-y-4">
+        <div id="toast-icon-container" class="w-20 h-20 flex items-center justify-center">
+          <!-- Populated by Javascript dynamically with cute SVGs -->
+        </div>
+        <p id="toast-text" class="text-xl font-black text-slate-800 leading-relaxed">
+          這個沒問題喔，再找找看！
+        </p>
+        <button onclick="closeToast()" class="w-full h-14 bg-sky-500 active:scale-95 text-white font-extrabold text-lg rounded-2xl shadow-md border-b-4 border-sky-700 flex items-center justify-center">
+          好！再試試看
+        </button>
+      </div>
+    </div>
+
+    <!-- FOOTER DESIGN (Simple attribution / parent lock) -->
+    <footer class="w-full text-center py-2 text-xs font-semibold text-slate-400 mt-2 pointer-events-none">
+      © 空氣小偵探 | MVP 親子探索體驗版
+    </footer>
+  </main>
+
+  <!-- ============================================= -->
+  <!-- GAME ENGINE JAVASCRIPT (純JS邏輯/不依賴任何外部框架) -->
+  <!-- ============================================= -->
+  <script>
+    // Game States
+    let currentScore = 0;
+    let foundPollutants = {
+      dust: false,
+      smoke: false,
+      mold: false,
+      oil: false
+    };
+    let resolvedActions = {
+      window: false,
+      purifier: false,
+      plant: false
+    };
+    let currentProgressStep = 1;
+    let chargeProgress = 10; // start at 10%
+
+    // 1. SOUNDLESS STAR GENERATOR VISUALS
+    function createSplatStar(originElement) {
+      const rect = originElement.getBoundingClientRect();
+      const bodyRect = document.body.getBoundingClientRect();
+      const x = rect.left + rect.width / 2;
+      const y = rect.top + rect.height / 2;
+
+      // Spawn a golden star bursting outwards
+      const star = document.createElement('div');
+      star.className = 'absolute pointer-events-none z-50 star-animation';
+      star.style.left = `${x - 20}px`;
+      star.style.top = `${y - 20}px`;
+      star.innerHTML = `
+        <svg class="w-10 h-10 text-amber-400 drop-shadow" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 .587l3.668 7.431 8.2 1.192-5.934 5.787 1.4 8.168L12 18.896l-7.334 3.857 1.4-8.168L.132 9.21l8.2-1.192z"/>
+        </svg>
+      `;
+      document.body.appendChild(star);
+
+      // Clean up after animation finishes
+      setTimeout(() => {
+        star.remove();
+      }, 800);
+    }
+
+    // 2. MAIN CORE SCREENS SWITCHER
+    function changeScreen(screenId) {
+      // Hide all main view screens
+      document.getElementById('screen-home').classList.add('hidden');
+      document.getElementById('screen-task1').classList.add('hidden');
+      document.getElementById('screen-task2').classList.add('hidden');
+      document.getElementById('screen-task3').classList.add('hidden');
+      document.getElementById('screen-result').classList.add('hidden');
+
+      // Show requested screen
+      document.getElementById(screenId).classList.remove('hidden');
+
+      // Header visibility
+      const header = document.getElementById('game-header');
+      if (screenId === 'screen-home' || screenId === 'screen-result') {
+        header.classList.add('hidden');
+      } else {
+        header.classList.remove('hidden');
+      }
+
+      // Update Navigation step indicators
+      document.getElementById('step-dot-1').className = `w-4 h-4 rounded-full ${currentProgressStep >= 1 ? 'bg-sky-500 scale-110' : 'bg-slate-200'}`;
+      document.getElementById('step-dot-2').className = `w-4 h-4 rounded-full ${currentProgressStep >= 2 ? 'bg-sky-500 scale-110' : 'bg-slate-200'}`;
+      document.getElementById('step-dot-3').className = `w-4 h-4 rounded-full ${currentProgressStep >= 3 ? 'bg-sky-500 scale-110' : 'bg-slate-200'}`;
+    }
+
+    // 3. GAME FLOW & FLOW ACTIONS
+    function startMission() {
+      currentProgressStep = 1;
+      currentScore = 0;
+      updateHeaderStars(0);
+      
+      // Reset Task 1 objects
+      foundPollutants = { dust: false, smoke: false, mold: false, oil: false };
+      const items = ['dust', 'smoke', 'mold', 'oil'];
+      items.forEach(id => {
+        const el = document.getElementById(`pollutant-${id}`);
+        if (el) {
+          el.style.opacity = '1';
+          el.style.pointerEvents = 'auto';
+          el.style.transform = 'scale(1)';
+        }
+      });
+      document.getElementById('room-haze').style.backgroundColor = 'rgba(71, 85, 105, 0.4)';
+      document.getElementById('task1-complete-btn').classList.add('hidden');
+      document.getElementById('pollutant-target-count').innerText = '4';
+      document.getElementById('task1-bubble-text').innerText = '房間霧濛濛的！快幫我找出藏在各處的髒空氣源頭吧！';
+
+      changeScreen('screen-task1');
+    }
+
+    function goToTask2() {
+      currentProgressStep = 2;
+      // Reset Task 2 state
+      resolvedActions = { window: false, purifier: false, plant: false };
+      const cards = document.querySelectorAll('.choice-card');
+      cards.forEach(card => {
+        card.className = 'choice-card h-32 md:h-36 bg-white active:scale-95 border-4 border-transparent hover:border-emerald-300 rounded-2xl shadow p-2 flex flex-col items-center justify-center text-center space-y-1 transition-all';
+        card.style.pointerEvents = 'auto';
+      });
+      document.getElementById('clean-overlay').style.backgroundColor = 'rgba(15, 23, 42, 0.4)';
+      document.getElementById('bad-bubble-1').style.display = 'flex';
+      document.getElementById('bad-bubble-2').style.display = 'flex';
+      document.getElementById('bad-bubble-3').style.display = 'flex';
+      document.getElementById('task2-complete-btn').classList.add('hidden');
+      document.getElementById('task2-bubble-text').innerText = '我們把髒源頭抓出來了，接下來要用什麼方法讓房間徹底變乾淨呢？';
+
+      changeScreen('screen-task2');
+    }
+
+    function goToTask3() {
+      currentProgressStep = 3;
+      // Reset task 3 state
+      chargeProgress = 10;
+      updatePurifierUI();
+      document.getElementById('charge-btn').style.pointerEvents = 'auto';
+      document.getElementById('charge-btn').classList.remove('opacity-50');
+      document.getElementById('task3-bubble-text').innerText = '快點！用你的魔力小手指幫清淨機充飽能量！';
+
+      changeScreen('screen-task3');
+    }
+
+    function showResult() {
+      currentProgressStep = 3;
+      document.getElementById('result-star-count').innerText = currentScore;
+      changeScreen('screen-result');
+    }
+
+    function restartGame() {
+      goToHome();
+    }
+
+    function goToHome() {
+      currentProgressStep = 1;
+      changeScreen('screen-home');
+    }
+
+    // 4. TASK 1: DETECT POLLUTANT INTERACTIONS
+    function tapPollutant(element, type) {
+      if (foundPollutants[type]) return; // already discovered
+
+      foundPollutants[type] = true;
+      currentScore += 1;
+      updateHeaderStars(currentScore);
+
+      // Spawn visual stars
+      createSplatStar(element);
+
+      // Visual feedback: shrink element, make it gray, and safe-marked
+      element.style.transform = 'scale(0.4)';
+      element.style.opacity = '0.35';
+      element.style.pointerEvents = 'none';
+
+      // Check remaining pollutants left to discover
+      const remaining = Object.values(foundPollutants).filter(v => !v).length;
+      document.getElementById('pollutant-target-count').innerText = remaining;
+
+      // Update room haze visually
+      const maxPollutants = 4;
+      const hazeOpacity = (remaining / maxPollutants) * 0.4;
+      document.getElementById('room-haze').style.backgroundColor = `rgba(71, 85, 105, ${hazeOpacity})`;
+
+      // Feedback Text updates dynamically based on score
+      const spriteText = document.getElementById('task1-bubble-text');
+      const character = document.getElementById('puffy-task1-svg');
+
+      if (remaining === 0) {
+        spriteText.innerText = '哇！你太聰明了！全部髒空氣來源都被你揪出來了！🌟';
+        document.getElementById('task1-complete-btn').classList.remove('hidden');
+        // Make character cheer (smiling eyes, open mouth)
+        character.innerHTML = `
+          <path d="M20 55 C15 55, 10 45, 15 35 C12 20, 30 10, 45 18 C55 8, 78 12, 82 25 C92 25, 95 40, 88 50 C92 60, 82 75, 70 70 Z" fill="#E0F2FE" />
+          <path d="M20 53 C17 53, 12 44, 17 35 C15 22, 31 13, 45 20 C54 11, 75 14, 79 26 C88 26, 91 39, 85 48 C89 57, 80 71, 69 67 Z" fill="#FFFFFF" />
+          <path d="M 33 42 Q 38 36, 43 42 M 57 42 Q 62 36, 67 42" stroke="#334155" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          <circle cx="28" cy="48" r="5" fill="#FDA4AF" />
+          <circle cx="72" cy="48" r="5" fill="#FDA4AF" />
+          <path d="M 44 54 C 44 62, 56 62, 56 54 Z" fill="#EF4444" stroke="#334155" stroke-width="3" />
+        `;
+      } else {
+        const messages = [
+          '太棒了！抓到一個髒空氣了！再找找看！',
+          '厲害喔！房間裡的髒東西變少了一點！',
+          '好棒喔！快完成了，還剩下最後幾個！'
+        ];
+        spriteText.innerText = messages[currentScore - 1] || '找到一個髒空氣囉！';
+      }
+    }
+
+    // Gentle warning when tapping clean harmless items
+    function tapSafeItem(element) {
+      // Gentle wobble animation
+      element.classList.add('animate-wiggle');
+      setTimeout(() => element.classList.remove('animate-wiggle'), 500);
+
+      // Friendly pop-up prompt (without irritating audio)
+      showToast('happy', '這個是乾淨的喔！再找找其他冒黑煙的地方吧～');
+    }
+
+    // 5. TASK 2: CHOOSE PURIFY ACTION CARDS
+    function chooseAction(cardElement, isCorrect, actionType) {
+      if (isCorrect) {
+        if (resolvedActions[actionType]) return; // already activated
+
+        resolvedActions[actionType] = true;
+        currentScore += 1;
+        updateHeaderStars(currentScore);
+
+        createSplatStar(cardElement);
+
+        // Turn card green and lock it
+        cardElement.classList.add('border-emerald-500', 'bg-emerald-50/70');
+        cardElement.style.pointerEvents = 'none';
+
+        // Animate out a bad bubble sequentially
+        const solvedCount = Object.values(resolvedActions).filter(v => v).length;
+        const bubble = document.getElementById(`bad-bubble-${solvedCount}`);
+        if (bubble) {
+          bubble.classList.add('scale-0', 'opacity-0');
+          setTimeout(() => bubble.style.display = 'none', 300);
+        }
+
+        // Make room overlay look cleaner
+        const overlay = document.getElementById('clean-overlay');
+        const overlayOpacity = 0.4 - (solvedCount * 0.13);
+        overlay.style.backgroundColor = `rgba(15, 23, 42, ${overlayOpacity})`;
+
+        // Dynamic Feedback Dialogs
+        const bubbleText = document.getElementById('task2-bubble-text');
+        if (solvedCount === 1) {
+          bubbleText.innerText = '太厲害了！你啟動了第一個空氣救星！繼續點選卡片吧！';
+        } else if (solvedCount === 2) {
+          bubbleText.innerText = '太棒了！房間的泡泡變更小、呼吸更順暢了！';
+        } else if (solvedCount === 3) {
+          bubbleText.innerText = '哇！所有的好幫手都出動了，房間看起來好亮晶晶喔！✨';
+          document.getElementById('task2-complete-btn').classList.remove('hidden');
+        }
+      } else {
+        // Distractor (Perfume card) tapped
+        cardElement.classList.add('animate-wiggle', 'border-red-400', 'bg-red-50/50');
+        setTimeout(() => {
+          cardElement.classList.remove('animate-wiggle');
+        }, 500);
+
+        // Air sprite sneezes or wiggles inside dialogue bubble to show negative impact nicely
+        const bubbleSvg = document.getElementById('puffy-bubble-svg');
+        bubbleSvg.classList.add('animate-sneeze');
+        // Swap face to sneeze/sad eyes
+        bubbleSvg.innerHTML = `
+          <path d="M20 55 C15 55, 10 45, 15 35 C12 20, 30 10, 45 18 C55 8, 78 12, 82 25 C92 25, 95 40, 88 50 C92 60, 82 75, 70 70 Z" fill="#E0F2FE" />
+          <path d="M20 53 C17 53, 12 44, 17 35 C15 22, 31 13, 45 20 C54 11, 75 14, 79 26 C88 26, 91 39, 85 48 C89 57, 80 71, 69 67 Z" fill="#FFFFFF" />
+          <!-- Sneeze closed squinting eyes -->
+          <path d="M 32 44 L 40 40 M 32 40 L 40 44" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
+          <path d="M 58 44 L 66 40 M 58 40 L 66 44" stroke="#475569" stroke-width="4.5" stroke-linecap="round" />
+          <!-- Open sneezing mouth -->
+          <ellipse cx="50" cy="54" rx="8" ry="4" fill="#E11D48" />
+        `;
+
+        setTimeout(() => {
+          bubbleSvg.classList.remove('animate-sneeze');
+          // Reset to normal SVG eyes inside the dialog card bubble
+          bubbleSvg.innerHTML = `
+            <path d="M20 55 C15 55, 10 45, 15 35 C12 20, 30 10, 45 18 C55 8, 78 12, 82 25 C92 25, 95 40, 88 50 C92 60, 82 75, 70 70 Z" fill="#E0F2FE" />
+            <path d="M20 53 C17 53, 12 44, 17 35 C15 22, 31 13, 45 20 C54 11, 75 14, 79 26 C88 26, 91 39, 85 48 C89 57, 80 71, 69 67 Z" fill="#FFFFFF" />
+            <circle cx="38" cy="42" r="4.5" fill="#334155" />
+            <circle cx="62" cy="42" r="4.5" fill="#334155" />
+            <path d="M 46 50 Q 50 55, 54 50" stroke="#334155" stroke-width="4.5" stroke-linecap="round" fill="none" />
+          `;
+        }, 1500);
+
+        showToast('sneeze', '哈啾！香水味太刺鼻了，也會讓空氣不舒服喔！選其他好方法吧～');
+      }
+    }
+
+    // 6. TASK 3: REPEATEDLY TAP BUTTON TO CHARGE MAGIC PURIFIER
+    function chargePurifier() {
+      if (chargeProgress >= 100) return;
+
+      chargeProgress += 15;
+      if (chargeProgress > 100) chargeProgress = 100;
+
+      // Animate Purifier Fan Rotating fast
+      const fan = document.getElementById('propeller-fan');
+      const currentRotation = (chargeProgress * 15);
+      fan.setAttribute('transform', `translate(50, 40) scale(0.6) rotate(${currentRotation})`);
+
+      // Trigger sparkle star animation
+      const chargeBtn = document.getElementById('charge-btn');
+      createSplatStar(chargeBtn);
+
+      updatePurifierUI();
+
+      if (chargeProgress >= 100) {
+        // Complete state! Lock action and show success toast before moving to results
+        chargeBtn.style.pointerEvents = 'none';
+        chargeBtn.classList.add('opacity-50');
+        document.getElementById('task3-bubble-text').innerText = '超級大充能成功！發射淨化光波！☀️✨';
+        
+        setTimeout(() => {
+          showResult();
+        }, 1000);
+      }
+    }
+
+    function updatePurifierUI() {
+      const fillBar = document.getElementById('purify-fill-bar');
+      const percentText = document.getElementById('charge-percent-text');
+      const gem = document.getElementById('purifier-gem');
+      const glow = document.getElementById('purifier-pulse-glow');
+
+      fillBar.style.width = `${chargeProgress}%`;
+      percentText.innerText = `${chargeProgress}%`;
+
+      // Visual progress states for gem light & backdrop glow
+      if (chargeProgress >= 40 && chargeProgress < 80) {
+        gem.setAttribute('fill', '#34D399'); // turns green
+        glow.style.opacity = '0.35';
+        glow.style.transform = 'scale(1)';
+      } else if (chargeProgress >= 80) {
+        gem.setAttribute('fill', '#6366F1'); // turns active indigo glow
+        glow.style.opacity = '0.7';
+        glow.style.transform = 'scale(1.25)';
+      } else {
+        gem.setAttribute('fill', '#64748B'); // inert slate
+        glow.style.opacity = '0';
+        glow.style.transform = 'scale(0.7)';
+      }
+    }
+
+    // 7. UTILITY: HEADER & STATS UPDATER
+    function updateHeaderStars(count) {
+      document.getElementById('header-star-count').innerText = count;
+      
+      // Fun scale pulse effect on star increment
+      const container = document.getElementById('star-icon-container');
+      container.classList.add('scale-150');
+      setTimeout(() => container.classList.remove('scale-150'), 350);
+    }
+
+    // 8. CUSTOM OVERLAY DIALOGS (NO SHARP BROWSER ALERTS)
+    function showToast(mode, text) {
+      const overlay = document.getElementById('toast-overlay');
+      const textNode = document.getElementById('toast-text');
+      const iconContainer = document.getElementById('toast-icon-container');
+
+      textNode.innerText = text;
+
+      // Swap visual cute SVG inside the alert dialog dynamically
+      if (mode === 'happy') {
+        iconContainer.innerHTML = `
+          <svg class="w-full h-full text-sky-400" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="#E0F2FE" stroke="#38BDF8" stroke-width="4" />
+            <path d="M 35 45 Q 40 38, 45 45 M 55 45 Q 60 38, 65 45" stroke="#0369A1" stroke-width="4.5" stroke-linecap="round" fill="none" />
+            <path d="M 40 60 Q 50 70, 60 60" stroke="#0369A1" stroke-width="5" stroke-linecap="round" fill="none" />
+          </svg>
+        `;
+      } else if (mode === 'sneeze') {
+        iconContainer.innerHTML = `
+          <svg class="w-full h-full text-purple-400" viewBox="0 0 100 100">
+            <circle cx="50" cy="50" r="40" fill="#F3E8FF" stroke="#C084FC" stroke-width="4" />
+            <path d="M 32 46 L 42 40 M 58 46 L 68 40" stroke="#701A75" stroke-width="5" stroke-linecap="round" />
+            <ellipse cx="50" cy="62" rx="10" ry="5" fill="#E11D48" />
+          </svg>
+        `;
+      }
+
+      overlay.classList.remove('hidden');
+    }
+
+    function closeToast() {
+      document.getElementById('toast-overlay').classList.add('hidden');
+    }
+
+    // 9. PARENT LOCK / EXPANDABLE ACCORDION SECTION
+    function toggleParentsSection() {
+      const content = document.getElementById('parents-content');
+      const icon = document.getElementById('chevron-icon');
+
+      if (content.classList.contains('hidden')) {
+        content.classList.remove('hidden');
+        icon.style.transform = 'rotate(180deg)';
+        
+        // Gentle smooth scroll to let parent see the tips easily on mobile
+        setTimeout(() => {
+          content.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }, 100);
+      } else {
+        content.classList.add('hidden');
+        icon.style.transform = 'rotate(0deg)';
+      }
+    }
+  </script>
+</body>
+</html>
